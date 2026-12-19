@@ -32,3 +32,7 @@ Más detalles en [LEEME.md](LEEME.md).
 ## Hecho con
 
 React, TypeScript, Vite, `home-assistant-js-websocket` y Material Design Icons.
+
+## Licencia
+
+MIT. Mira el archivo `LICENSE`.
