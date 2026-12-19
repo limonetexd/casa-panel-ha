@@ -1,0 +1,556 @@
+/* Fuente de Apple (SF Pro), recortada a los caracteres en español: ~100 KB.
+   Pesos de 300 a 700 y tamaño óptico automático (texto pequeño / títulos grandes). */
+@font-face {
+  font-family: 'SF Pro';
+  src: url('./fonts/sf-pro.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ───────────────────────────────────────────────────────────────
+   TEMA. Valores del tema claro por defecto de Home Assistant
+   (sacados de su código fuente: color.globals.ts y core.globals.ts).
+   Si algo no coincide con tu HA, cámbialo aquí.
+   ─────────────────────────────────────────────────────────────── */
+:root {
+  --ha-background: #fafafa; /* --primary-background-color */
+  --page-bg: var(--ha-background);
+  --card-bg: #ffffff; /* --card-background-color */
+  --card-border: rgba(0, 0, 0, 0.12); /* --divider-color */
+  --text-primary: #212121; /* --primary-text-color */
+  --text-secondary: #727272; /* aprox. --secondary-text-color, compáralo con tu captura */
+  --primary: #03a9f4; /* azul de HA */
+
+  --font: 'SF Pro', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  /* Medidas fijas (iguales en móvil y escritorio). */
+  --section-w: 361px; /* 2 tarjetas de ~175 + hueco, como en Casa */
+  --tile-gap: 11px;
+
+  /* Curvatura continua tipo Apple. 1 = esquina normal, 2 = "squircle" fuerte. */
+  --corner-shape: superellipse(1.6);
+
+  /* Tarjeta encendida: blanca opaca. Apagada: material translúcido (tipo .thin de Apple). */
+  --card-on: #ffffff;
+  --material-blur: blur(24px) saturate(1.8);
+
+  /* Con fondo de color (por defecto): material gris translúcido y texto blanco, como Casa. */
+  --material: rgba(96, 96, 106, 0.38);
+  --tile-border: rgba(255, 255, 255, 0.1);
+  --off-text: #ffffff;
+  --off-text-2: rgba(255, 255, 255, 0.68);
+  --off-circle: rgba(0, 0, 0, 0.2);
+  --off-icon: rgba(255, 255, 255, 0.92);
+  --heading: #ffffff;
+  --chip-bg: rgba(255, 255, 255, 0.2);
+
+  color-scheme: light;
+}
+
+/* Fondo de color para que se aprecie el material (por defecto). */
+:root[data-bg='wallpaper'] .wallpaper {
+  display: block;
+}
+
+/* Fondo del tema de HA o blanco puro: material gris muy claro y texto oscuro de HA. */
+:root[data-bg='ha'],
+:root[data-bg='white'] {
+  --material: rgba(118, 118, 128, 0.1);
+  --tile-border: var(--card-border);
+  --off-text: var(--text-primary);
+  --off-text-2: var(--text-secondary);
+  --off-circle: rgba(118, 118, 128, 0.14);
+  --off-icon: #5f5f64;
+  --heading: var(--text-primary);
+  --chip-bg: rgba(0, 0, 0, 0.06);
+}
+
+:root[data-bg='white'] {
+  --page-bg: #ffffff;
+}
+
+.wallpaper {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 60% at 15% 0%, #7fa6d1 0%, transparent 60%),
+    radial-gradient(90% 50% at 100% 35%, #c9d3dc 0%, transparent 70%),
+    radial-gradient(130% 60% at 30% 100%, #d39a55 0%, transparent 65%),
+    linear-gradient(180deg, #9ab8d8 0%, #cfd6dc 45%, #e2c79f 80%, #c98d4d 100%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page-bg);
+  /* Reserva el hueco de la barra de scroll: al bloquear el scroll nada se mueve. */
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
+
+html.is-locked {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.3s ease;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* Esquinas continuas donde el navegador lo soporte (Chrome/Edge 139+).
+   En los demás, esquinas redondeadas normales. */
+@supports (corner-shape: squircle) {
+  .squircle {
+    corner-shape: var(--corner-shape);
+  }
+}
+
+/* ── Página ─────────────────────────────────────────────────── */
+.page {
+  /* Sin cabecera, un poco de aire arriba (y la muesca del móvil). */
+  padding-top: max(16px, env(safe-area-inset-top));
+  min-height: 100dvh;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 max(16px, env(safe-area-inset-left));
+  padding-top: env(safe-area-inset-top);
+  box-sizing: content-box;
+}
+
+.topbar__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--heading);
+  /* En modo editar hay más botones: el nombre no debe partirse en dos líneas. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.chip {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--heading);
+}
+
+.chip--error {
+  background: rgba(219, 68, 55, 0.12);
+  color: #b3261e;
+}
+
+.banner {
+  margin: 0 16px 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(219, 68, 55, 0.08);
+  color: #8c1d18;
+  font-size: 14px;
+  /* Un fallo por línea (se listan todas las conexiones probadas). */
+  white-space: pre-line;
+}
+
+.banner--info {
+  background: rgba(255, 255, 255, 0.35);
+  color: var(--heading);
+}
+
+/* ── Secciones (como la vista "sections" de HA) ─────────────── */
+.sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--section-w));
+  justify-content: center;
+  align-items: start;
+  gap: 24px 32px;
+  padding: 8px 16px 0;
+}
+
+/* Móviles muy estrechos: una columna a todo el ancho. */
+@media (max-width: 400px) {
+  .sections {
+    grid-template-columns: 1fr;
+  }
+}
+
+.section__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0 4px;
+  min-height: 32px;
+  /* Estilo Casa: grande, en negrita y con flecha; tocarlo muestra solo esa zona. */
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--heading);
+  cursor: pointer;
+}
+
+.section__chevron {
+  display: grid;
+  margin-left: -4px;
+  opacity: 0.55;
+}
+
+.section__title svg {
+  color: var(--heading);
+  opacity: 0.8;
+}
+
+.section__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--tile-gap);
+}
+
+/* ── Tarjeta ────────────────────────────────────────────────── */
+.tile {
+  display: flex;
+  align-items: center; /* icono SIEMPRE centrado en vertical */
+  gap: 10px;
+  padding: 0 10px;
+  min-width: 0;
+  border: 1px solid var(--tile-border);
+  /* Material translúcido: desenfoca lo que hay detrás. */
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition: background-color 0.25s ease;
+}
+
+/* Su control está abierto encima: la tarjeta deja su hueco pero no se ve. */
+.tile--hidden,
+.tile--hidden * {
+  visibility: hidden !important;
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.tile__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.tile__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.tile__name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile__state {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile--off .tile__name {
+  color: var(--off-text);
+}
+
+.tile--off .tile__state {
+  color: var(--off-text-2);
+}
+
+/* Al encender/apagar: si el texto y el fondo cambiaban de color a la vez, a mitad de
+   camino eran del mismo gris y el texto desaparecía un instante (parecía que se
+   "duplicaba" la tarjeta). Ahora el texto oscuro se lee en los dos fondos:
+   - al encender, se pone oscuro enseguida;
+   - al apagar, sigue oscuro mientras el fondo se oscurece y luego pasa a blanco. */
+.tile--on .tile__name,
+.tile--on .tile__state {
+  transition: color 0.08s ease;
+}
+
+.tile--off .tile__name,
+.tile--off .tile__state {
+  transition: color 0.15s ease 0.2s;
+}
+
+.tile--unavailable .tile__text {
+  opacity: 0.55;
+}
+
+/* ── Botón inferior ─────────────────────────────────────────── */
+/* Botones de abajo a la derecha: editar y ajustes. */
+.fabs {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  gap: 10px;
+}
+
+.fab--active {
+  background: var(--card-on);
+  color: #212121;
+}
+
+.fab {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--material);
+  border: 1px solid var(--tile-border);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  color: var(--off-icon);
+}
+
+/* ── Capa del control ───────────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.overlay img,
+.overlay svg {
+  -webkit-user-drag: none;
+}
+
+.overlay__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 18, 20, 0.38);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+
+/* La forma que se transforma (tarjeta -> pastilla). */
+.morph {
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+  /* Que el navegador nunca empiece a "arrastrar" o seleccionar lo de dentro: si lo hace
+     (cursor rojo de prohibido), deja de mandarnos el dedo y el slider se queda bloqueado. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+}
+
+/* Las capas copian las esquinas de la forma. Sin esto, Chrome/Safari a veces dibujan
+   las capas que se están animando con esquinas cuadradas (se "escapan" del recorte). */
+.morph__layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  transition: background-color 0.3s ease;
+}
+
+/* Relleno de la luz: todo el ancho, crece desde abajo. */
+.morph__fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  corner-shape: inherit;
+}
+
+/* Relleno del botón redondo: ocupa todo y copia todas las esquinas. */
+.morph__fill--full {
+  border-radius: inherit;
+}
+
+.morph__fill-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  transition: background-color 0.3s ease;
+}
+
+/* Pulgar del garaje. */
+.morph__thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.morph__tile-text {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.morph__circle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.morph__icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.morph__icon-layer {
+  position: absolute;
+  inset: 0;
+  transition: color 0.3s ease;
+}
+
+.detail-title {
+  position: fixed;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  padding: 0 24px;
+  text-align: center;
+  color: #ffffff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.detail-title__name {
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.detail-title__state {
+  font-size: 17px;
+  color: rgba(190, 215, 240, 0.95); /* azul suave como en Casa */
+}
+
+.detail-title__time {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.detail-extras {
+  position: fixed;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.swatches {
+  display: flex;
+  gap: 20px;
+  pointer-events: auto;
+}
+
+.swatch {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.2s ease;
+}
+
+.swatch--active {
+  box-shadow:
+    inset 0 0 0 4px rgba(255, 255, 255, 0.95),
+    inset 0 0 0 6.5px rgba(70, 50, 20, 0.85);
+}
+
+.swatch--custom {
+  display: block;
+  cursor: pointer;
+  background: conic-gradient(#ff3b30, #ffcc00, #34c759, #5ac8fa, #007aff, #af52de, #ff2d55, #ff3b30);
+}
+
+.swatch--custom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+}
+

@@ -1,0 +1,1354 @@
+/* ───────────────────────────────────────────────────────────────
+   Estilos del modo editar, burbujas de resumen y hojas (editar, añadir, ajustes).
+   ─────────────────────────────────────────────────────────────── */
+
+/* ── Cabecera: botones redondos (editar, añadir) ───────────────── */
+.topbar__spacer {
+  flex: 1;
+}
+
+.round-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--material);
+  border: 1px solid var(--tile-border);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  color: var(--heading);
+}
+
+.round-button--active {
+  background: var(--card-on);
+  color: #212121;
+}
+
+.round-button + .round-button {
+  margin-left: 8px;
+}
+
+/* ── Burbujas de resumen ───────────────────────────────────────── */
+.summaries {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 0 16px 16px;
+  scrollbar-width: none;
+  justify-content: safe center;
+}
+
+.summaries::-webkit-scrollbar {
+  display: none;
+}
+
+/* Burbuja: redonda del todo (no squircle); su ancho lo anima el código. */
+.summary {
+  flex: none;
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--material);
+  border: 1px solid var(--tile-border);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  color: var(--off-text);
+  text-align: left;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* Burbuja activa (filtro puesto): blanca como una tarjeta encendida. */
+.summary.is-active {
+  background: var(--card-on);
+  color: #212121;
+}
+
+.summary.is-active .summary__value {
+  color: #727272;
+}
+
+.summary__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 10px;
+  white-space: nowrap;
+}
+
+.summary__row--measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.summary__value-slot {
+  display: grid;
+}
+
+.summary__value-slot > * {
+  grid-area: 1 / 1;
+}
+
+.summary__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--off-circle);
+  color: var(--off-icon);
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.summary__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.summary__title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.summary__value {
+  display: block;
+  font-size: 12px;
+  color: var(--off-text-2);
+  white-space: nowrap;
+}
+
+/* ── Tarjeta grande 2×2 y botón "Añadir" del modo editar ───────── */
+.tile--tall {
+  grid-row: span 2;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 10px 12px 12px 10px;
+}
+
+.tile--add {
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  border: 1.5px dashed var(--tile-border);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--heading);
+  font-weight: 500;
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+:root[data-bg='wallpaper'] .tile--add {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--heading);
+  padding: 48px 16px;
+}
+
+/* ── Hojas (editar, añadir, ajustes) ───────────────────────────── */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.sheet {
+  position: fixed;
+  z-index: 201;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: min(100%, 480px);
+  max-height: 82dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: rgba(248, 248, 250, 0.92);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  backdrop-filter: blur(30px) saturate(1.8);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.18);
+  color: #212121;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.sheet__handle {
+  touch-action: none;
+  cursor: grab;
+  padding: 8px 20px 4px;
+}
+
+.sheet__grabber {
+  width: 38px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.18);
+  margin: 0 auto 8px;
+}
+
+.sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheet__header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.sheet__done {
+  color: var(--primary);
+  font-weight: 600;
+  padding: 6px 4px;
+}
+
+.sheet__body {
+  overflow-y: auto;
+  padding: 8px 20px 24px;
+  overscroll-behavior: contain;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form__id {
+  margin: 0;
+  font-size: 12px;
+  color: #727272;
+  font-family: ui-monospace, monospace;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5e5e5e;
+}
+
+.field__hint,
+.field__text {
+  margin: 0;
+  font-size: 12px;
+  color: #727272;
+}
+
+.field input,
+.field select,
+.search {
+  font: inherit;
+  font-size: 16px; /* 16 px: así el iPhone no hace zoom al escribir */
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  color: #212121;
+  width: 100%;
+}
+
+.search {
+  margin-bottom: 12px;
+}
+
+.icon-input {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.icon-input__preview {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.icon-choice {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: #5f5f64;
+  transition: transform 0.15s ease;
+}
+
+.icon-choice.is-active {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.icon-choice:active,
+.color-dot:active {
+  transform: scale(0.9);
+}
+
+.color-dot {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+.color-dot.is-active {
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 4px #212121;
+}
+
+.color-dot--auto {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.color-dot--custom {
+  display: block;
+  cursor: pointer;
+  background: conic-gradient(#ff3b30, #ffcc00, #34c759, #5ac8fa, #007aff, #af52de, #ff2d55, #ff3b30);
+}
+
+.color-dot--custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.segmented {
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(118, 118, 128, 0.14);
+}
+
+.segmented button {
+  position: relative;
+  flex: 1;
+  padding: 8px 6px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Botón activo sin pastilla animada (ajustes de fondo). */
+.segmented button.is-active.no-pill,
+.settings-segmented button.is-active {
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.segmented__pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.segmented__label {
+  position: relative;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.button-row button {
+  flex: 1;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  font-weight: 500;
+}
+
+.button-row button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.button-row--footer {
+  margin-top: 6px;
+}
+
+button.primary,
+.button-row button.primary {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: transparent;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+button.primary:disabled {
+  opacity: 0.4;
+}
+
+button.danger {
+  color: #d32f2f;
+}
+
+.entity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.entity-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  text-align: left;
+}
+
+.entity-row__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(118, 118, 128, 0.12);
+  color: #5f5f64;
+}
+
+.entity-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.entity-row__name {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.entity-row__meta {
+  font-size: 12px;
+  color: #727272;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.entity-row__add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.entity-list__empty {
+  text-align: center;
+  color: #727272;
+  padding: 24px 0;
+}
+
+/* ── Secciones: fila con interruptor mostrar/ocultar ─────────────── */
+.entity-row--toggle {
+  cursor: default;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 50px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(118, 118, 128, 0.28);
+  transition: background-color 0.2s ease;
+}
+
+.switch.is-on {
+  background: #34c759;
+}
+
+.switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease;
+}
+
+.switch.is-on .switch__knob {
+  transform: translateX(20px);
+}
+
+/* Las tarjetas que se van (filtro) se sacan del flujo al instante: necesitan un padre posicionado. */
+.sections,
+.section__grid {
+  position: relative;
+}
+
+/* ── Tarjeta de información abierta (tiempo, impresora, sensores) ─ */
+.info-card {
+  position: absolute;
+  inset: 0;
+  padding: 20px 22px 20px 22px;
+  color: #ffffff;
+  /* Solo desplazamiento vertical, y sin barra visible (antes salía una barra al cambiar de vista). */
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+
+.info-card::-webkit-scrollbar {
+  display: none;
+}
+
+.info {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.info--single {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.info__big {
+  font-size: 46px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.info__sub {
+  font-size: 16px;
+  opacity: 0.8;
+}
+
+.info--weather {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: 100%;
+}
+
+.info__weather-now {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.info__details {
+  display: flex;
+  gap: 8px;
+}
+
+.info__detail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.info__detail-k {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.info__detail-v {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.info__forecast {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.info__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.info__day-name {
+  text-transform: capitalize;
+  opacity: 0.75;
+}
+
+.info__day-temp {
+  font-weight: 600;
+}
+
+.info__day-low {
+  opacity: 0.6;
+}
+
+.info--list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 44px; /* deja sitio al icono de arriba a la izquierda */
+}
+
+.info__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.info__row-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.info__row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.info__row-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.info__row-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.info__row-value {
+  flex: none;
+  font-weight: 600;
+}
+
+.info__bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+
+.info__bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #ffffff;
+  transition: width 0.4s ease;
+}
+
+.info__bar-fill.is-low {
+  background: #ff9f0a;
+}
+
+/* ── Tiempo: pestañas "Ahora" / "Previsión" ────────────────────── */
+.info__tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 176px;
+  align-self: flex-end;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.info__tabs button {
+  position: relative;
+  padding: 5px 0;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  transition: color 0.2s ease;
+}
+
+.info__tabs button.is-active {
+  color: #1c1c1e;
+}
+
+/* La píldora mide media pestaña y se desliza con x: 0 % / 100 %. */
+.info__tab-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+/* ── Alarma ────────────────────────────────────────────────────── */
+.info--alarm {
+  height: 100%;
+  padding-top: 44px;
+}
+
+.alarm__modes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.alarm__mode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.15s ease;
+}
+
+.alarm__mode:active {
+  transform: scale(0.98);
+}
+
+.alarm__mode.is-active {
+  background: #ffffff;
+  color: #1c1c1e;
+}
+
+.alarm__check {
+  margin-left: auto;
+  font-weight: 700;
+}
+
+.alarm__keypad {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.alarm__dots {
+  height: 26px;
+  text-align: center;
+  font-size: 22px;
+  letter-spacing: 0.4em;
+}
+
+.alarm__hint {
+  font-size: 14px;
+  letter-spacing: 0;
+  opacity: 0.6;
+}
+
+.alarm__keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.alarm__key {
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.alarm__key:active {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.alarm__key--ok {
+  background: #ffffff;
+  color: #1c1c1e;
+}
+
+.alarm__key:disabled {
+  opacity: 0.4;
+}
+
+.alarm__actions {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.alarm__actions button {
+  color: rgba(255, 255, 255, 0.85);
+  padding: 4px 2px;
+}
+
+.info__tab-label {
+  position: relative;
+}
+
+.info__view {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+}
+
+.info__hours {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.info__rain {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64d2ff;
+}
+
+.info__rain--fixed {
+  width: 36px;
+  text-align: right;
+}
+
+.info__days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.info__day-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.info__day-row-name {
+  width: 44px;
+  text-transform: capitalize;
+}
+
+.info__day-row-temps {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+}
+
+.info__empty {
+  opacity: 0.7;
+}
+
+/* ── Alarma y termostato ───────────────────────────────────────── */
+.info--controls {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: 100%;
+  padding-top: 40px;
+}
+
+.info__big--small {
+  font-size: 34px;
+}
+
+.info__modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.info__mode {
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-weight: 600;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.15s ease;
+}
+
+.info__mode:active {
+  transform: scale(0.96);
+}
+
+.info__mode.is-active {
+  background: #ffffff;
+  color: #1c1c1e;
+}
+
+.info__code {
+  font: inherit;
+  font-size: 18px;
+  text-align: center;
+  letter-spacing: 0.3em;
+  padding: 10px;
+  border-radius: 14px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.info__climate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.info__climate-target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.info__round {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.info__round:active {
+  transform: scale(0.92);
+}
+
+/* ── Tarjeta 4×4: todo el ancho de la sección ──────────────────── */
+.tile--wide {
+  grid-column: span 2;
+  grid-row: span 3;
+}
+
+/* ── Cámara: una foto que se refresca sola, como en Casa ────────── */
+.tile--camera {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  background: #101114;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.camera__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  /* Un fundido suave cuando llega la foto nueva. */
+  animation: camera-in 0.35s ease-out;
+}
+
+@keyframes camera-in {
+  from {
+    opacity: 0.6;
+  }
+}
+
+.camera__empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+}
+
+.camera__age,
+.camera__name {
+  position: absolute;
+  bottom: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+.camera__age {
+  left: 14px;
+}
+
+.camera__name {
+  right: 14px;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+/* Cámara abierta en grande: foto/directo a sangre, sin márgenes. */
+.info-card--camera {
+  padding: 0;
+  overflow: hidden;
+  background: #101114;
+}
+
+.camera-live {
+  position: absolute;
+  inset: 0;
+}
+
+.camera__img--live {
+  animation: none;
+}
+
+.camera__dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: #ff3b30;
+  vertical-align: 1px;
+}
+
+/* Botón de accesorio bajo la cámara (como una tarjeta de Casa). */
+.accessory {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(300px, calc(100vw - 32px));
+  height: 100%;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--tile-border);
+  border-radius: 20px;
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.accessory:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* La foto de la tarjeta mientras crece (se funde con la vista grande). */
+.morph__camera {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* ── Tiempo en grande (2×2 y 4×4), estilo widget de iOS ─────────── */
+.tile--weather {
+  position: relative;
+}
+
+/* Icono sin círculo. */
+.tile__icon--bare {
+  background: transparent;
+  color: var(--off-text);
+  width: 42px;
+  height: 42px;
+}
+
+.wtile__temp {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  font-size: 40px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--off-text);
+}
+
+.tile--wide .wtile__temp {
+  font-size: 52px;
+  top: 6px;
+}
+
+.wtile__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  padding-left: 2px;
+}
+
+.wtile__cond {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--off-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wtile__range {
+  font-size: 13px;
+  color: var(--off-text-2);
+  white-space: pre;
+}
+
+.wtile__rain {
+  color: #64d2ff;
+  font-weight: 600;
+}
+
+.wtile__hours {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 8px 4px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--off-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.wtile__hour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.wtile__hour-name {
+  font-size: 11px;
+  color: var(--off-text-2);
+}
+
+/* Copia de lo de dentro de una tarjeta grande durante la animación de abrir/cerrar. */
+.morph__ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 10px 12px 12px 10px;
+  /* El mismo borde (invisible) que la tarjeta real: si no, el texto iba 1 px desplazado. */
+  border: 1px solid transparent;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.morph__ghost-slot {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+
+/* ── Previsión: barras de temperatura como en el Tiempo de iOS ─── */
+.info__range {
+  position: relative;
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.info__range-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #64d2ff, #ffd60a, #ff9f0a);
+}
+
+/* ── Hojas: piezas nuevas ──────────────────────────────────────── */
+.summary--edit {
+  border-style: dashed;
+}
+
+.entity-row__open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.entity-row__text--inputs {
+  gap: 4px;
+}
+
+.inline-input {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  color: #212121;
+  width: 100%;
+}
+
+.inline-input--small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #727272;
+}
+
+.icon-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.summary--inert {
+  cursor: default;
+}
+
+.style-panel {
+  margin: 4px 0 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(118, 118, 128, 0.1);
+}
+
+.field__more summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  padding: 8px 0;
+}
+
+.field__more[open] summary {
+  margin-bottom: 8px;
+}
+
+.segmented button:disabled {
+  opacity: 0.4;
+}
+
+.entity-row.is-chosen {
+  border-color: var(--primary);
+}
+
+.check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.check.is-on {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
